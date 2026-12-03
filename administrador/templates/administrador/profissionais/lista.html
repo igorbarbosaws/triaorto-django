@@ -1,0 +1,113 @@
+{% extends "administrador/base.html" %}
+{% load triaorto %}
+{% block titulo %}Profissionais{% endblock %}
+{% block conteudo %}
+<header class="cabecalho">
+  <a class="btn-voltar" href="{% url 'administrador:inicio' %}" aria-label="Voltar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  </a>
+  <h1>Profissionais</h1>
+  <a class="btn btn-primario btn-adicionar" href="{% url 'administrador:profissional_criar' %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    Adicionar
+  </a>
+</header>
+
+<form class="busca" method="get" role="search" id="form-busca">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input type="search" name="q" value="{{ busca }}" placeholder="Buscar profissional..." aria-label="Buscar profissional" autocomplete="off">
+</form>
+
+{% if profissionais %}
+  <p class="contagem">{{ profissionais|length }} de {{ total_cadastrados }} {{ total_cadastrados|pluralize:"profissional,profissionais" }}</p>
+  <div class="grade">
+    {% for p in profissionais %}
+      <article class="cartao">
+        <div class="cartao-topo">
+          <div class="avatar" style="background: {{ p.pk|cor_avatar }}" aria-hidden="true">{{ p.nome|iniciais }}</div>
+          <div class="cartao-info">
+            <h2>{{ p.nome }}</h2>
+            <p class="especialidade">{{ p.especialidades_texto|default:"Sem especialidade" }}</p>
+            <p class="registro">{{ p.registro_formatado }}</p>
+          </div>
+          {% if p.ativo %}
+            <span class="selo selo-sucesso">Ativo</span>
+          {% else %}
+            <span class="selo selo-neutro">Inativo</span>
+          {% endif %}
+        </div>
+        <p class="clinica">{{ p.clinica_texto|default:"Sem clínica vinculada" }}</p>
+        <div class="acoes">
+          <a class="btn btn-claro" href="{% url 'administrador:profissional_editar' p.pk %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+            Editar
+          </a>
+          {% if p.ativo %}
+            <button type="button" class="btn btn-perigo-claro" data-desativar
+                    data-nome="{{ p.nome }}" data-url="{% url 'administrador:profissional_alterar_ativo' p.pk %}">
+              Desativar
+            </button>
+          {% else %}
+            <form method="post" action="{% url 'administrador:profissional_alterar_ativo' p.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="ativo" value="1">
+              <input type="hidden" name="q" value="{{ busca }}">
+              <button type="submit" class="btn btn-primario">Ativar</button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="vazio">
+    {% if total_cadastrados %}
+      <p><strong>Nenhum profissional encontrado.</strong></p>
+      <a class="btn btn-claro" href="{% url 'administrador:profissionais' %}">Limpar busca</a>
+    {% else %}
+      <p><strong>Nenhum profissional cadastrado.</strong></p>
+      <a class="btn btn-primario" href="{% url 'administrador:profissional_criar' %}">Cadastrar o primeiro</a>
+    {% endif %}
+  </div>
+{% endif %}
+
+<dialog id="confirmar" aria-labelledby="confirmar-titulo">
+  <form method="post" id="form-desativar">
+    {% csrf_token %}
+    <input type="hidden" name="ativo" value="0">
+    <input type="hidden" name="q" value="{{ busca }}">
+    <h2 id="confirmar-titulo">Desativar profissional?</h2>
+    <p id="confirmar-msg"></p>
+    <div class="acoes">
+      <button type="button" class="btn btn-claro" data-fechar>Voltar</button>
+      <button type="submit" class="btn btn-perigo">Desativar</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const campoBusca = document.querySelector("#form-busca input");
+  let espera;
+  campoBusca.addEventListener("input", () => {
+    clearTimeout(espera);
+    espera = setTimeout(() => document.getElementById("form-busca").submit(), 400);
+  });
+  if (campoBusca.value) {
+    campoBusca.focus();
+    campoBusca.setSelectionRange(campoBusca.value.length, campoBusca.value.length);
+  }
+
+  const dialogo = document.getElementById("confirmar");
+  document.querySelectorAll("[data-desativar]").forEach((botao) => {
+    botao.addEventListener("click", () => {
+      document.getElementById("form-desativar").action = botao.dataset.url;
+      document.getElementById("confirmar-msg").textContent =
+        `Desativar ${botao.dataset.nome}? Ele deixa de aparecer para agendamento.`;
+      dialogo.showModal();
+    });
+  });
+  dialogo.querySelector("[data-fechar]").addEventListener("click", () => dialogo.close());
+</script>
+{% endblock %}

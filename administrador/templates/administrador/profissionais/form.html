@@ -1,0 +1,69 @@
+{% extends "administrador/base.html" %}
+{% block titulo %}{% if profissional %}Editar profissional{% else %}Novo profissional{% endif %}{% endblock %}
+{% block conteudo %}
+<header class="cabecalho">
+  <a class="btn-voltar" href="{% url 'administrador:profissionais' %}" aria-label="Voltar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  </a>
+  <h1>{% if profissional %}Editar profissional{% else %}Novo profissional{% endif %}</h1>
+</header>
+
+<form method="post" class="formulario" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alerta alerta-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+  {% for campo in form %}
+    {% if campo.name == "conselho" or campo.name == "especialidades" or campo.name == "clinicas" %}
+      <fieldset class="secao">
+        <legend>{{ campo.label }}</legend>
+        {% if campo.name == "clinicas" %}<p class="dica">Selecione uma ou mais clínicas</p>{% endif %}
+        <div class="chips">
+          {% for opcao in campo %}
+            <label class="chip">{{ opcao.tag }}<span>{{ opcao.choice_label }}</span></label>
+          {% empty %}
+            <p class="dica">Nenhum item cadastrado.</p>
+          {% endfor %}
+        </div>
+        {% for erro in campo.errors %}<p class="erro">{{ erro }}</p>{% endfor %}
+      </fieldset>
+    {% elif campo.name == "ativo" %}
+      <label class="linha-status">
+        <span>{{ campo.label }}</span>
+        <span class="interruptor">{{ campo }}<span class="trilho"></span></span>
+      </label>
+    {% else %}
+      <div class="campo{% if campo.errors %} com-erro{% endif %}">
+        <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {{ campo }}
+        {% for erro in campo.errors %}<p class="erro">{{ erro }}</p>{% endfor %}
+      </div>
+    {% endif %}
+  {% endfor %}
+
+  {% if not profissional %}
+    <p class="dica">A senha inicial do profissional é o CPF (somente números).</p>
+  {% endif %}
+  <button type="submit" class="btn btn-primario btn-bloco">Salvar profissional</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const digitos = (v) => v.replace(/\D/g, "");
+  const mascaras = {
+    cpf: (v) => digitos(v).slice(0, 11)
+      .replace(/^(\d{3})(\d)/, "$1.$2")
+      .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
+      .replace(/\.(\d{3})(\d)/, ".$1-$2"),
+    telefone: (v) => {
+      const d = digitos(v).slice(0, 11);
+      return d.length <= 10
+        ? d.replace(/^(\d{2})(\d)/, "($1) $2").replace(/(\d{4})(\d)/, "$1-$2")
+        : d.replace(/^(\d{2})(\d)/, "($1) $2").replace(/(\d{5})(\d)/, "$1-$2");
+    },
+  };
+  document.querySelectorAll("[data-mascara]").forEach((campo) => {
+    campo.addEventListener("input", () => { campo.value = mascaras[campo.dataset.mascara](campo.value); });
+  });
+</script>
+{% endblock %}

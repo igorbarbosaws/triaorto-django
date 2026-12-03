@@ -1,0 +1,15 @@
+{% extends "administrador/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+<header class="cabecalho">
+  <a class="btn-voltar" href="{% url 'administrador:inicio' %}" aria-label="Voltar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  </a>
+  <h1>{{ titulo }}</h1>
+</header>
+<div class="vazio">
+  <p><strong>Em construção</strong></p>
+  <p>Esta tela é desenvolvida por outro integrante da equipe.</p>
+  <a class="btn btn-primario" href="{% url 'administrador:profissionais' %}">Ir para Profissionais</a>
+</div>
+{% endblock %}

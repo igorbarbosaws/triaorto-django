@@ -1,0 +1,31 @@
+{% extends "administrador/base.html" %}
+{% block titulo %}Início{% endblock %}
+{% block conteudo %}
+<header class="cabecalho">
+  <div>
+    <p class="sobretitulo">Olá, Administrador</p>
+    <h1>Painel TriaOrto+</h1>
+  </div>
+</header>
+
+<section class="resumo" aria-label="Resumo">
+  <div class="resumo-item"><strong>{{ total_profissionais }}</strong><span>Profissionais</span></div>
+  <div class="resumo-item"><strong>{{ profissionais_ativos }}</strong><span>Ativos</span></div>
+  <div class="resumo-item"><strong>{{ total_clinicas }}</strong><span>Clínicas</span></div>
+  <div class="resumo-item"><strong>{{ total_especialidades }}</strong><span>Especialidades</span></div>
+</section>
+
+<h2 class="secao-titulo">Gerenciar</h2>
+<div class="atalhos">
+  <a class="atalho" href="{% url 'administrador:profissionais' %}">
+    <span class="atalho-icone">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 21.5 19"/></svg>
+    </span>
+    <span><strong>Profissionais</strong><small>Cadastrar, editar e ativar/desativar</small></span>
+  </a>
+  <a class="atalho" href="{% url 'administrador:clinicas' %}">
+    <span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></span>
+    <span><strong>Clínicas</strong><small>Em construção</small></span>
+  </a>
+</div>
+{% endblock %}
