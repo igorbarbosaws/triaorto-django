@@ -180,7 +180,7 @@ Depois, acesse **http://127.0.0.1:8000/**.
 | Cadastro de profissional | ![Cadastro](docs/prints/04-cadastro.png) |
 | Profissional cadastrado na lista | ![Cadastrado](docs/prints/05-cadastrado.png) |
 | Confirmação de desativação | ![Desativar](docs/prints/06-desativar.png) |
-| Registros no banco (Django Admin) | ![Banco](docs/prints/07-banco.png) |
+| Registros no banco (Django Admin) | ![Banco](docs/prints/07-registros.png) |
 
 ---
 
